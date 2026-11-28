@@ -17,6 +17,8 @@ export const config = {
   databaseUrl: required("DATABASE_URL"),
   openaiModel: process.env.OPENAI_MODEL?.trim() || "gpt-5-mini",
   streamingUrl: process.env.STREAMING_URL?.trim() || "https://www.twitch.tv/",
+  presenceText: process.env.PRESENCE_TEXT?.trim() || "Code:All | Select:None | Hack:None",
+  memoryMode: (process.env.MEMORY_MODE?.trim() || "adaptive") as "adaptive" | "always" | "off",
   maxContextMessages: positiveInt("MAX_CONTEXT_MESSAGES", 20),
   summaryTriggerMessages: positiveInt("SUMMARY_TRIGGER_MESSAGES", 40),
   logLevel: process.env.LOG_LEVEL ?? "info"
