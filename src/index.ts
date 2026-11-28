@@ -12,7 +12,7 @@ const inFlight = new Map<string, Promise<void>>();
 
 function splitDiscordMessage(text: string): string[] {
   const chunks: string[] = [];
-  for ( let i = 0; i < text.length; i += 1900) chunks.push(text.slice(i, i + 1900));
+  for (let i = 0; i < text.length; i += 1900) chunks.push(text.slice(i, i + 1900));
   return chunks.length ? chunks : ["（空の応答）"];
 }
 
@@ -33,7 +33,7 @@ client.once("ready", () => {
   client.user?.setPresence({
     status: "online",
     activities: [{
-      name: "Code:All | Select:None | Hack:None",
+      name: config.presenceText,
       type: ActivityType.Streaming,
       url: config.streamingUrl
     }]
@@ -62,12 +62,17 @@ client.on("messageCreate", async (message) => {
     const reply = await generateReply(memory, priorHistory, message.content);
 
     await saveMessage(userId, "assistant", reply);
-    for (const chunk of splitDiscordMessage(reply)) await message.reply({ content: chunk, allowedMentions: { parse: [] } });
+    for (const chunk of splitDiscordMessage(reply)) {
+      await message.reply({ content: chunk, allowedMentions: { parse: [] } });
+    }
     await maybeSummarize(userId);
   }).catch(async (error: unknown) => {
     console.error("DM handling failed:", error instanceof Error ? error.message : "Unknown error");
     try {
-      await message.reply({ content: "ごめん、今ちょっと処理に失敗した。少し待ってからもう一度送ってみて。", allowedMentions: { parse: [] } });
+      await message.reply({
+        content: "ごめん、今ちょっと処理に失敗した。少し待ってからもう一度送ってみて。",
+        allowedMentions: { parse: [] }
+      });
     } catch {
       // The user may have closed the DM or disabled messages.
     }
